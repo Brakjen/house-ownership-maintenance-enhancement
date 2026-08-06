@@ -1,0 +1,28 @@
+# Fly.io configuration for HOME (Slice 0). EU region for data residency.
+app = "home-maintenance"
+primary_region = "arn"  # Stockholm (EU/EEA)
+
+[build]
+
+[env]
+  HOME_DB_PATH = "/data/home.db"
+  HOME_ATTACHMENTS_DIR = "/data/attachments"
+  HOME_DEBUG = "0"
+  HOME_SECURE_COOKIES = "1"
+  HOME_SESSION_IDLE_MINUTES = "45"
+
+# Persistent volume for the live SQLite database (Litestream replicates it).
+[[mounts]]
+  source = "home_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+
+# Secrets are set with `fly secrets set` and are NOT stored here:
+#   HOME_SESSION_SECRET, S3_ENDPOINT, S3_REGION, S3_BUCKET,
+#   S3_ACCESS_KEY, S3_SECRET_KEY
