@@ -19,10 +19,14 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from home import web
+from home.attachments import routes as attachments_routes
 from home.auth import routes as auth_routes
 from home.auth import service as auth_service
 from home.config import Settings, load_settings
 from home.db import db, run_migrations
+from home.household import routes as household_routes
+from home.household import service as household_service
+from home.property import areas_routes, areas_service, profile_routes, profile_service
 
 PUBLIC_PATHS = frozenset({"/login", "/setup", "/reset"})
 
@@ -61,16 +65,47 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Add conservative security headers to every response."""
+
+    async def dispatch(
+        self, request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
+        """Attach baseline security headers to the downstream response.
+
+        Args:
+            request: The incoming request.
+            call_next: The downstream handler.
+
+        Returns:
+            Response: The response with security headers applied.
+        """
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
+
+
 async def index(request: Request) -> Response:
-    """Render the authenticated dashboard landing page (``GET /``).
+    """Render the authenticated dashboard with a short property summary.
 
     Args:
         request: The incoming request (authentication enforced by middleware).
 
     Returns:
-        Response: The rendered dashboard.
+        Response: The rendered dashboard, including the profile and counts.
     """
-    return web.render(request, "index.html")
+    settings: Settings = request.app.state.settings
+    async with db(settings) as conn:
+        profile = await profile_service.get_profile(conn)
+        member_count = len(await household_service.list_members(conn))
+        area_count = len(await areas_service.list_areas(conn))
+    return web.render(
+        request,
+        "index.html",
+        {"profile": profile, "member_count": member_count, "area_count": area_count},
+    )
 
 
 def create_app(settings: Settings | None = None) -> Starlette:
@@ -111,13 +146,41 @@ def create_app(settings: Settings | None = None) -> Starlette:
             auth_routes.regenerate_recovery,
             methods=["POST"],
         ),
+        Route("/property", profile_routes.profile, methods=["GET", "POST"]),
+        Route("/members", household_routes.members, methods=["GET", "POST"]),
+        Route("/members/new", household_routes.member_new, methods=["GET"]),
+        Route("/members/{id:int}", household_routes.member_detail, methods=["GET", "POST"]),
+        Route("/members/{id:int}/archive", household_routes.member_archive, methods=["POST"]),
+        Route(
+            "/members/{id:int}/unarchive",
+            household_routes.member_unarchive,
+            methods=["POST"],
+        ),
+        Route("/areas", areas_routes.areas, methods=["GET", "POST"]),
+        Route("/areas/{id:int}", areas_routes.area_update, methods=["POST"]),
+        Route("/areas/{id:int}/archive", areas_routes.area_archive, methods=["POST"]),
+        Route("/areas/{id:int}/unarchive", areas_routes.area_unarchive, methods=["POST"]),
+        Route("/attachments/{id:int}", attachments_routes.download, methods=["GET"]),
+        Route(
+            "/attachments/{id:int}/delete",
+            attachments_routes.delete_attachment,
+            methods=["POST"],
+        ),
+        Route(
+            "/{owner_type:str}/{owner_id:int}/attachments",
+            attachments_routes.upload,
+            methods=["POST"],
+        ),
         Mount("/static", app=StaticFiles(directory=str(static_dir)), name="static"),
     ]
 
     app = Starlette(
         debug=settings.debug,
         routes=routes,
-        middleware=[Middleware(SessionAuthMiddleware)],
+        middleware=[
+            Middleware(SecurityHeadersMiddleware),
+            Middleware(SessionAuthMiddleware),
+        ],
         lifespan=lifespan,
     )
     app.state.settings = settings

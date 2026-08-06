@@ -13,6 +13,7 @@ from home import web
 from home.auth import service
 from home.config import Settings
 from home.db import db
+from home.property import areas_service
 
 
 async def setup(request: Request) -> Response:
@@ -42,16 +43,20 @@ async def setup(request: Request) -> Response:
             return web.render(request, "auth/setup.html", {"error": "common.required"}, 403)
         username = str(form.get("username", "")).strip()
         password = str(form.get("password", ""))
+        confirm = str(form.get("confirm_password", ""))
         error = None
         if not username:
             error = "error.username_required"
         elif service.password_error(settings, password):
             error = service.password_error(settings, password)
+        elif password != confirm:
+            error = "error.password_mismatch"
         if error:
             return web.render(request, "auth/setup.html", {"error": error}, 400)
 
         recovery_code = service.generate_recovery_code(settings.recovery_code_length)
         await service.create_account(conn, username, password, recovery_code)
+        await areas_service.seed_default_areas(conn)
         session_id = await service.create_session(conn, settings)
         await conn.commit()
 

@@ -25,13 +25,36 @@ async def test_setup_creates_account_and_signs_in(client: httpx.AsyncClient) -> 
     token = client.cookies["home_csrf"]
     response = await client.post(
         "/setup",
-        data={"_csrf": token, "username": "owner", "password": "a-long-password"},
+        data={
+            "_csrf": token,
+            "username": "owner",
+            "password": "a-long-password",
+            "confirm_password": "a-long-password",
+        },
     )
     assert response.status_code == 200
     assert "home_session" in client.cookies  # signed in
     # Setup is now closed and the dashboard is reachable.
     assert (await client.get("/setup")).status_code == 303
     assert (await client.get("/")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_setup_rejects_mismatched_passwords(client: httpx.AsyncClient) -> None:
+    """Setup is rejected when the password and confirmation differ."""
+    await client.get("/setup")
+    token = client.cookies["home_csrf"]
+    response = await client.post(
+        "/setup",
+        data={
+            "_csrf": token,
+            "username": "owner",
+            "password": "a-long-password",
+            "confirm_password": "different-password",
+        },
+    )
+    assert response.status_code == 400
+    assert "home_session" not in client.cookies
 
 
 @pytest.mark.asyncio

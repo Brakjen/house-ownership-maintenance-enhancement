@@ -75,13 +75,13 @@
 
 ### Tests for User Story 2
 
-- [ ] T020 [P] [US2] Integration test for creating a minimal profile, editing fields, and persistence across restart in `tests/integration/test_property_profile.py`
+- [X] T020 [P] [US2] Integration test for creating a minimal profile, editing fields, and persistence across restart in `tests/integration/test_property_profile.py`
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Implement the profile service (get-or-create singleton, update) in `src/home/property/profile_service.py`
-- [ ] T022 [US2] Implement `GET/POST /property` in `src/home/property/profile_routes.py` with the form template `src/home/templates/property/profile.html`
-- [ ] T023 [US2] Implement the dashboard `GET /` summarizing the profile and linking to members/areas, with template
+- [X] T021 [US2] Implement the profile service (get-or-create singleton, update) in `src/home/property/profile_service.py`
+- [X] T022 [US2] Implement `GET/POST /property` in `src/home/property/profile_routes.py` with the form template `src/home/templates/property/profile.html`
+- [X] T023 [US2] Implement the dashboard `GET /` summarizing the profile and linking to members/areas, with template
 
 **Checkpoint**: US1 + US2 both work independently.
 
@@ -94,12 +94,12 @@
 
 ### Tests for User Story 3
 
-- [ ] T024 [P] [US3] Integration test for add/edit/archive/unarchive and archived-retention in `tests/integration/test_members.py`
+- [X] T024 [P] [US3] Integration test for add/edit/archive/unarchive and archived-retention in `tests/integration/test_members.py`
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Implement the members service (create/edit/archive/unarchive, list active + archived) in `src/home/household/service.py`
-- [ ] T026 [US3] Implement member routes (list/new/create/edit/update/archive/unarchive) in `src/home/household/routes.py` with templates under `src/home/templates/household/`
+- [X] T025 [US3] Implement the members service (create/edit/archive/unarchive, list active + archived) in `src/home/household/service.py`
+- [X] T026 [US3] Implement member routes (list/new/create/edit/update/archive/unarchive) in `src/home/household/routes.py` with templates under `src/home/templates/household/`
 
 **Checkpoint**: US1–US3 work independently.
 
@@ -112,13 +112,13 @@
 
 ### Tests for User Story 4
 
-- [ ] T027 [P] [US4] Integration test for seeded defaults, rename/add, and archive/retention in `tests/integration/test_areas.py`
+- [X] T027 [P] [US4] Integration test for seeded defaults, rename/add, and archive/retention in `tests/integration/test_areas.py`
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Implement the areas service (seed defaults, create/rename/reorder/archive/unarchive, list) in `src/home/property/areas_service.py`
-- [ ] T029 [US4] Hook default-area seeding into first-run setup (invoked from `POST /setup` in `src/home/auth/routes.py`) — depends on T016, T028
-- [ ] T030 [US4] Implement area routes (list/create/update/archive/unarchive) in `src/home/property/areas_routes.py` with templates
+- [X] T028 [US4] Implement the areas service (seed defaults, create/rename/reorder/archive/unarchive, list) in `src/home/property/areas_service.py`
+- [X] T029 [US4] Hook default-area seeding into first-run setup (invoked from `POST /setup` in `src/home/auth/routes.py`) — depends on T016, T028
+- [X] T030 [US4] Implement area routes (list/create/update/archive/unarchive) in `src/home/property/areas_routes.py` with templates
 
 **Checkpoint**: US1–US4 work independently.
 
@@ -131,13 +131,13 @@
 
 ### Tests for User Story 5
 
-- [ ] T031 [P] [US5] Backup/restore drill test (replicate the SQLite DB, delete it, restore, verify all rows **and a previously uploaded attachment** are recoverable) in `tests/integration/test_backup_restore.py`
+- [X] T031 [P] [US5] Backup/restore drill test (replicate the SQLite DB, delete it, restore, verify all rows **and a previously uploaded attachment** are recoverable) in `tests/integration/test_backup_restore.py`
 
 ### Implementation for User Story 5
 
-- [ ] T032 [US5] Add `litestream.yml` at the repository root: continuous replication of the SQLite DB to the EU object-storage bucket with 30-day retention; **also enable versioning + a 30-day non-current-version lifecycle on the attachments bucket** so uploaded files are recoverable (FR-019)
-- [ ] T033 [US5] Implement the restore runbook + a scripted restore command **(including attachment recovery)**, and emit `backup_completed` / `restore_performed` audit events; document the procedure in `specs/001-foundation/quickstart.md`
-- [ ] T034 [US5] Provide the container entrypoint that runs the Litestream sidecar alongside the app (referenced by the Dockerfile in Polish)
+- [X] T032 [US5] Add `litestream.yml` at the repository root: continuous replication of the SQLite DB to the EU object-storage bucket with 30-day retention; **also enable versioning + a 30-day non-current-version lifecycle on the attachments bucket** so uploaded files are recoverable (FR-019)
+- [X] T033 [US5] Implement the restore runbook + a scripted restore command **(including attachment recovery)**, and emit `backup_completed` / `restore_performed` audit events; document the procedure in `specs/001-foundation/quickstart.md`
+- [X] T034 [US5] Provide the container entrypoint that runs the Litestream sidecar alongside the app (referenced by the Dockerfile in Polish)
 
 **Checkpoint**: US1–US5 (all P1) form the first shippable increment.
 
@@ -150,14 +150,14 @@
 
 ### Tests for User Story 6
 
-- [ ] T035 [P] [US6] Unit test for attachment validation (allowed types jpeg/png/heic/webp/pdf; reject >25 MB and unsupported types) in `tests/unit/test_attachments.py`
-- [ ] T036 [P] [US6] Integration test for upload/retrieve, rejection, and survival across restore in `tests/integration/test_attachments.py`
+- [X] T035 [P] [US6] Unit test for attachment validation (allowed types jpeg/png/heic/webp/pdf; reject >25 MB and unsupported types) in `tests/unit/test_attachments.py`
+- [X] T036 [P] [US6] Integration test for upload/retrieve, rejection, and survival across restore in `tests/integration/test_attachments.py`
 
 ### Implementation for User Story 6
 
-- [ ] T037 [US6] Implement the attachment service (validate type/size, stream put/get to object storage, record `attachment` rows) in `src/home/attachments/service.py`
-- [ ] T038 [US6] Implement attachment routes (`POST /{owner_type}/{owner_id}/attachments`, `GET /attachments/{id}`, `POST /attachments/{id}/delete`) in `src/home/attachments/routes.py`
-- [ ] T039 [US6] Integrate the attachment UI into the profile, member, and area pages (template partials) — depends on T022, T026, T030
+- [X] T037 [US6] Implement the attachment service (validate type/size, stream put/get to object storage, record `attachment` rows) in `src/home/attachments/service.py`
+- [X] T038 [US6] Implement attachment routes (`POST /{owner_type}/{owner_id}/attachments`, `GET /attachments/{id}`, `POST /attachments/{id}/delete`) in `src/home/attachments/routes.py`
+- [X] T039 [US6] Integrate the attachment UI into the profile, member, and area pages (template partials) — depends on T022, T026, T030
 
 **Checkpoint**: US1–US6 work independently.
 
@@ -170,12 +170,12 @@
 
 ### Tests for User Story 7
 
-- [ ] T040 [P] [US7] Integration test asserting key labels/messages on primary screens are Nynorsk in `tests/integration/test_localization.py`
+- [X] T040 [P] [US7] Integration test asserting key labels/messages on primary screens are Nynorsk in `tests/integration/test_localization.py`
 
 ### Implementation for User Story 7
 
-- [ ] T041 [US7] Complete the Nynorsk strings for every screen in `src/home/i18n/nn.py`
-- [ ] T042 [US7] Ensure all templates and error messages use the i18n strings (remove any hardcoded text) across `src/home/templates/`
+- [X] T041 [US7] Complete the Nynorsk strings for every screen in `src/home/i18n/nn.py`
+- [X] T042 [US7] Ensure all templates and error messages use the i18n strings (remove any hardcoded text) across `src/home/templates/`
 
 **Checkpoint**: All user stories independently functional.
 
@@ -183,12 +183,12 @@
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T043 [P] Add deployment `Dockerfile` and `fly.toml` (app + Litestream sidecar + volume for the live SQLite file)
-- [ ] T044 [P] Security hardening pass: secure/HttpOnly/SameSite cookie flags, security headers, CSRF coverage on all forms, lockout tuning
-- [ ] T045 [P] Design polish: apply design tokens consistently across all screens (minimal/elegant/modern)
-- [ ] T046 [P] Additional edge-case unit tests (session expiry mid-request, lockout cooldown, restore-overwrite confirmation) in `tests/unit/`
-- [ ] T047 Run the full `specs/001-foundation/quickstart.md` validation (all 10 scenarios)
-- [ ] T048 Update `README.md` with run, test, and deploy instructions
+- [X] T043 [P] Add deployment `Dockerfile` and `fly.toml` (app + Litestream sidecar + volume for the live SQLite file)
+- [X] T044 [P] Security hardening pass: secure/HttpOnly/SameSite cookie flags, security headers, CSRF coverage on all forms, lockout tuning
+- [X] T045 [P] Design polish: apply design tokens consistently across all screens (minimal/elegant/modern)
+- [X] T046 [P] Additional edge-case unit tests (session expiry mid-request, lockout cooldown, restore-overwrite confirmation) in `tests/unit/`
+- [X] T047 Run the full `specs/001-foundation/quickstart.md` validation (all 10 scenarios)
+- [X] T048 Update `README.md` with run, test, and deploy instructions
 
 ---
 

@@ -106,6 +106,30 @@ async def client(app: Starlette) -> AsyncIterator[httpx.AsyncClient]:
         yield test_client
 
 
+@pytest_asyncio.fixture
+async def auth_client(client: httpx.AsyncClient) -> httpx.AsyncClient:
+    """Provide a client that has completed first-run setup and is signed in.
+
+    Args:
+        client: The base httpx client.
+
+    Returns:
+        httpx.AsyncClient: The same client with an active session and CSRF cookie.
+    """
+    await client.get("/setup")
+    token = client.cookies["home_csrf"]
+    await client.post(
+        "/setup",
+        data={
+            "_csrf": token,
+            "username": "owner",
+            "password": "a-long-password",
+            "confirm_password": "a-long-password",
+        },
+    )
+    return client
+
+
 async def csrf_token(test_client: httpx.AsyncClient, path: str) -> str:
     """Fetch a page so a CSRF cookie is issued, and return its value.
 

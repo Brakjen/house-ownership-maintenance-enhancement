@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('members.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% if member %}{{ t('members.edit') }}{% else %}{{ t('members.add') }}{% endif %}</h1>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <form method="post"
+        action="{% if member %}/members/{{ member.id }}{% else %}/members{% endif %}"
+        class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>{{ t('members.name') }}
+      <input type="text" name="name" value="{{ member.name if member else '' }}" required>
+    </label>
+    <label>{{ t('members.relation') }}
+      <input type="text" name="relation"
+             value="{{ member.relation if member and member.relation else '' }}">
+    </label>
+    <label>{{ t('members.notes') }}
+      <textarea name="notes" rows="2">{{ member.notes if member and member.notes else '' }}</textarea>
+    </label>
+    <button type="submit">{{ t('common.save') }}</button>
+  </form>
+  {% if member %}{% include "partials/attachments.html" %}{% endif %}
+  <p style="margin-top:1rem"><a class="textlink" href="/members">{{ t('common.back') }}</a></p>
+</div>
+{% endblock %}
