@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dash.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('dash.title') }}</h1>
+  <p class="lede">{{ t('dash.welcome') }}</p>
+  <ul class="links">
+    <li><a href="/property">{{ t('dash.property_link') }}</a></li>
+    <li><a href="/members">{{ t('dash.members_link') }}</a></li>
+    <li><a href="/areas">{{ t('dash.areas_link') }}</a></li>
+  </ul>
+</div>
+{% endblock %}

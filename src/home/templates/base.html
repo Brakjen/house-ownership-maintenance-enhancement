@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">{{ t('app.name') }}</a>
+    {% if authenticated %}
+    <nav>
+      <a href="/">{{ t('nav.home') }}</a>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('nav.logout') }}</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
