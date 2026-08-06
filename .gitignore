@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# App runtime data (never commit local DB, attachments, or secrets)
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
