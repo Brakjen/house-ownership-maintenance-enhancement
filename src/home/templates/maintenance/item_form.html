@@ -1,61 +1,63 @@
 {% extends "base.html" %}
 {% block title %}{{ t('maint.title') }} · {{ t('app.name') }}{% endblock %}
+
+{% macro item_fields() %}
+  <label>{{ t('maint.item_title') }}
+    <input type="text" name="title" value="{{ item.title if item else '' }}" required>
+  </label>
+  <label>{{ t('maint.area') }}
+    <select name="area_id">
+      <option value="">—</option>
+      {% for a in areas or [] %}<option value="{{ a.id }}" {% if item and item.area_id == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t('maint.start_date') }}
+    <input type="date" name="expected_start_date" value="{{ item.expected_start_date if item and item.expected_start_date else '' }}">
+  </label>
+  <div class="row-form">
+    <label>{{ t('maint.duration_amount') }}
+      <input type="number" name="duration_amount" value="{{ item.duration_amount if item and item.duration_amount else '' }}">
+    </label>
+    <label>{{ t('maint.duration_unit') }}
+      <select name="duration_unit">
+        <option value="">—</option>
+        {% for u in ['hours','days','weeks'] %}<option value="{{ u }}" {% if item and item.duration_unit == u %}selected{% endif %}>{{ t('unit.' ~ u) }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <label>{{ t('maint.priority') }}
+    <select name="priority">
+      <option value="">—</option>
+      {% for p in ['low','medium','high'] %}<option value="{{ p }}" {% if item and item.priority == p %}selected{% endif %}>{{ t('priority.' ~ p) }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t('maint.estimated_cost') }}
+    <input type="text" name="estimated_cost" value="{% if item and item.estimated_cost_ore is not none %}{{ '%.2f'|format(item.estimated_cost_ore / 100) }}{% endif %}">
+  </label>
+  <label>{{ t('maint.responsible') }}
+    <select name="responsible_member_id">
+      <option value="">—</option>
+      {% for m in members or [] %}<option value="{{ m.id }}" {% if item and item.responsible_member_id == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t('maint.instructions') }}<textarea name="instructions" rows="2">{{ item.instructions if item and item.instructions else '' }}</textarea></label>
+  <label>{{ t('maint.related_equipment') }}<input type="text" name="related_equipment" value="{{ item.related_equipment if item and item.related_equipment else '' }}"></label>
+  <label>{{ t('maint.notes') }}<textarea name="notes" rows="2">{{ item.notes if item and item.notes else '' }}</textarea></label>
+{% endmacro %}
+
 {% block content %}
+{% set active = item and item.status not in ['completed','skipped'] %}
 <div class="card">
   <h1>{% if item %}{{ item.title }}{% else %}{{ t('maint.new_item') }}{% endif %}</h1>
   {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
-  {% if item %}<p><small>[{{ t('status.' ~ item.status) }}]{% if overdue %} · {{ t('maint.overdue') }}{% endif %}</small></p>{% endif %}
+  {% if item %}
+  <p class="status-line">
+    <span class="pill{% if overdue %} pill-danger{% endif %}">{{ t('status.' ~ item.status) }}</span>
+    {% if overdue %}<span class="pill pill-danger">{{ t('maint.overdue') }}</span>{% endif %}
+  </p>
 
-  <form method="post"
-        action="{% if item %}/maintenance/{{ item.id }}{% else %}/maintenance{% endif %}"
-        class="stack">
-    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-    <label>{{ t('maint.item_title') }}
-      <input type="text" name="title" value="{{ item.title if item else '' }}" required>
-    </label>
-    <label>{{ t('maint.area') }}
-      <select name="area_id">
-        <option value="">—</option>
-        {% for a in areas or [] %}<option value="{{ a.id }}" {% if item and item.area_id == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>{{ t('maint.start_date') }}
-      <input type="date" name="expected_start_date" value="{{ item.expected_start_date if item and item.expected_start_date else '' }}">
-    </label>
-    <div class="row-form">
-      <label>{{ t('maint.duration_amount') }}
-        <input type="number" name="duration_amount" value="{{ item.duration_amount if item and item.duration_amount else '' }}">
-      </label>
-      <label>{{ t('maint.duration_unit') }}
-        <select name="duration_unit">
-          <option value="">—</option>
-          {% for u in ['hours','days','weeks'] %}<option value="{{ u }}" {% if item and item.duration_unit == u %}selected{% endif %}>{{ t('unit.' ~ u) }}</option>{% endfor %}
-        </select>
-      </label>
-    </div>
-    <label>{{ t('maint.priority') }}
-      <select name="priority">
-        <option value="">—</option>
-        {% for p in ['low','medium','high'] %}<option value="{{ p }}" {% if item and item.priority == p %}selected{% endif %}>{{ t('priority.' ~ p) }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>{{ t('maint.estimated_cost') }}
-      <input type="text" name="estimated_cost" value="{% if item and item.estimated_cost_ore is not none %}{{ '%.2f'|format(item.estimated_cost_ore / 100) }}{% endif %}">
-    </label>
-    <label>{{ t('maint.responsible') }}
-      <select name="responsible_member_id">
-        <option value="">—</option>
-        {% for m in members or [] %}<option value="{{ m.id }}" {% if item and item.responsible_member_id == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>{{ t('maint.instructions') }}<textarea name="instructions" rows="2">{{ item.instructions if item and item.instructions else '' }}</textarea></label>
-    <label>{{ t('maint.related_equipment') }}<input type="text" name="related_equipment" value="{{ item.related_equipment if item and item.related_equipment else '' }}"></label>
-    <label>{{ t('maint.notes') }}<textarea name="notes" rows="2">{{ item.notes if item and item.notes else '' }}</textarea></label>
-    <button type="submit">{{ t('common.save') }}</button>
-  </form>
-
-  {% if item and item.status not in ['completed','skipped'] %}
   <div class="row-actions">
+    {% if active %}
     <form method="post" action="/maintenance/{{ item.id }}/start" class="inline">
       <input type="hidden" name="_csrf" value="{{ csrf_token }}">
       <button type="submit">{{ t('maint.start') }}</button>
@@ -64,47 +66,71 @@
       <input type="hidden" name="_csrf" value="{{ csrf_token }}">
       <button type="submit" class="link">{{ t('maint.skip') }}</button>
     </form>
-  </div>
-
-  <h2>{{ t('maint.complete') }}</h2>
-  <form method="post" action="/maintenance/{{ item.id }}/complete" class="stack">
-    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-    <label>{{ t('maint.completed_at') }}<input type="date" name="completed_at"></label>
-    <label>{{ t('maint.actual_cost') }}<input type="text" name="actual_cost" required></label>
-    <label>{{ t('maint.responsible') }}
-      <select name="responsible_member_id" required>
-        <option value="">—</option>
-        {% for m in members or [] %}<option value="{{ m.id }}" {% if item.responsible_member_id == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>{{ t('maint.contractor') }}<input type="text" name="completed_contractor"></label>
-    <button type="submit">{{ t('maint.complete') }}</button>
-  </form>
-
-  <h2>{{ t('maint.postpone') }}</h2>
-  <form method="post" action="/maintenance/{{ item.id }}/postpone" class="stack">
-    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-    <label>{{ t('maint.new_date') }}<input type="date" name="new_date" required></label>
-    <button type="submit">{{ t('maint.postpone') }}</button>
-  </form>
-  {% endif %}
-
-  {% if item and item.status in ['completed','skipped'] %}
-  <div class="row-actions">
+    {% else %}
     <form method="post" action="/maintenance/{{ item.id }}/reopen" class="inline">
       <input type="hidden" name="_csrf" value="{{ csrf_token }}">
       <button type="submit">{{ t('maint.reopen') }}</button>
     </form>
+    {% endif %}
   </div>
-  {% endif %}
 
-  {% if item and attachments is defined %}{% include "partials/attachments.html" %}{% endif %}
+  <div class="tabbed">
+    <nav class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="plan" role="tab" aria-selected="true">{{ t('maint.tab_plan') }}</button>
+      {% if active %}<button type="button" data-tab="complete" role="tab" aria-selected="false">{{ t('maint.complete') }}</button>{% endif %}
+      {% if active %}<button type="button" data-tab="postpone" role="tab" aria-selected="false">{{ t('maint.postpone') }}</button>{% endif %}
+      {% if history %}<button type="button" data-tab="history" role="tab" aria-selected="false">{{ t('maint.history') }}</button>{% endif %}
+    </nav>
 
-  {% if item and history %}
-  <h2>{{ t('maint.history') }}</h2>
-  <ul class="links">
-    {% for h in history %}<li><small>{{ h.occurred_at[:10] }} — {{ h.event_type }}{% if h.new_date %} → {{ h.new_date }}{% endif %}</small></li>{% endfor %}
-  </ul>
+    <div class="tab-panel active" data-panel="plan">
+      <form method="post" action="/maintenance/{{ item.id }}" class="stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        {{ item_fields() }}
+        <button type="submit">{{ t('common.save') }}</button>
+      </form>
+      {% if attachments is defined %}{% include "partials/attachments.html" %}{% endif %}
+    </div>
+
+    {% if active %}
+    <div class="tab-panel" data-panel="complete">
+      <form method="post" action="/maintenance/{{ item.id }}/complete" class="stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <label>{{ t('maint.completed_at') }}<input type="date" name="completed_at"></label>
+        <label>{{ t('maint.actual_cost') }}<input type="text" name="actual_cost" required></label>
+        <label>{{ t('maint.responsible') }}
+          <select name="responsible_member_id" required>
+            <option value="">—</option>
+            {% for m in members or [] %}<option value="{{ m.id }}" {% if item.responsible_member_id == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ t('maint.contractor') }}<input type="text" name="completed_contractor"></label>
+        <button type="submit">{{ t('maint.complete') }}</button>
+      </form>
+    </div>
+
+    <div class="tab-panel" data-panel="postpone">
+      <form method="post" action="/maintenance/{{ item.id }}/postpone" class="stack">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <label>{{ t('maint.new_date') }}<input type="date" name="new_date" required></label>
+        <button type="submit">{{ t('maint.postpone') }}</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if history %}
+    <div class="tab-panel" data-panel="history">
+      <ul class="links">
+        {% for h in history %}<li><small>{{ h.occurred_at[:10] }} — {{ h.event_type }}{% if h.new_date %} → {{ h.new_date }}{% endif %}</small></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <form method="post" action="/maintenance" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    {{ item_fields() }}
+    <button type="submit">{{ t('common.save') }}</button>
+  </form>
   {% endif %}
 
   <p style="margin-top:1rem"><a class="textlink" href="/maintenance">{{ t('common.back') }}</a></p>

@@ -290,3 +290,24 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
 .cal-item.overdue { background: var(--danger-soft); color: var(--danger); }
 .cal-item.done { background: var(--paper); color: var(--muted); }
 
+/* Tabbed detail (plan / complete / postpone / history) */
+.status-line { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.tabbed { margin-top: 0.5rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--rule); }
+.tabs [data-tab] {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+.tabs [data-tab]:hover { color: var(--ink); filter: none; }
+.tabs [data-tab].active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { padding-top: 1.1rem; }
+.tabbed-ready .tab-panel { display: none; }
+.tabbed-ready .tab-panel.active { display: block; }
+

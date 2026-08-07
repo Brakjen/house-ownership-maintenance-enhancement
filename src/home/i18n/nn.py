@@ -119,6 +119,7 @@ STRINGS: dict[str, str] = {
     "maint.no_one_off": "Ingen eingongsoppgåver enno.",
     "maint.overview": "Oversikt",
     "maint.reopen": "Opne att",
+    "maint.tab_plan": "Plan",
     "maint.no_upcoming": "Ingenting planlagt framover.",
     "maint.item_title": "Tittel",
     "maint.area": "Område",
