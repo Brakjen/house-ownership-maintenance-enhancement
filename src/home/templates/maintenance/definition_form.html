@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ t('maint.recurring') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% if definition %}{{ definition.title }}{% else %}{{ t('maint.new_recurring') }}{% endif %}</h1>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <form method="post"
+        action="{% if definition %}/maintenance/recurring/{{ definition.id }}{% else %}/maintenance/recurring{% endif %}"
+        class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>{{ t('maint.item_title') }}
+      <input type="text" name="title" value="{{ definition.title if definition else '' }}" required>
+    </label>
+    <label>{{ t('maint.area') }}
+      <select name="area_id">
+        <option value="">—</option>
+        {% for a in areas or [] %}<option value="{{ a.id }}" {% if definition and definition.area_id == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ t('maint.interval_kind') }}
+      <select name="interval_kind" required>
+        {% for k in ['monthly','every_n_months','annual','every_n_years'] %}<option value="{{ k }}" {% if definition and definition.interval_kind == k %}selected{% endif %}>{{ t('interval.' ~ k) }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ t('maint.interval_n') }}
+      <input type="number" name="interval_n" value="{{ definition.interval_n if definition and definition.interval_n else '' }}">
+    </label>
+    <label>{{ t('maint.anchor_date') }}
+      <input type="date" name="anchor_date" value="{{ definition.anchor_date if definition else '' }}" required>
+    </label>
+    <div class="row-form">
+      <label>{{ t('maint.duration_amount') }}
+        <input type="number" name="duration_amount" value="{{ definition.duration_amount if definition and definition.duration_amount else '' }}">
+      </label>
+      <label>{{ t('maint.duration_unit') }}
+        <select name="duration_unit">
+          <option value="">—</option>
+          {% for u in ['hours','days','weeks'] %}<option value="{{ u }}" {% if definition and definition.duration_unit == u %}selected{% endif %}>{{ t('unit.' ~ u) }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>{{ t('maint.priority') }}
+      <select name="priority">
+        <option value="">—</option>
+        {% for p in ['low','medium','high'] %}<option value="{{ p }}" {% if definition and definition.priority == p %}selected{% endif %}>{{ t('priority.' ~ p) }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ t('maint.responsible') }}
+      <select name="responsible_member_id">
+        <option value="">—</option>
+        {% for m in members or [] %}<option value="{{ m.id }}" {% if definition and definition.responsible_member_id == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ t('maint.instructions') }}<textarea name="instructions" rows="2">{{ definition.instructions if definition and definition.instructions else '' }}</textarea></label>
+    <label>{{ t('maint.related_equipment') }}<input type="text" name="related_equipment" value="{{ definition.related_equipment if definition and definition.related_equipment else '' }}"></label>
+    <label>{{ t('maint.notes') }}<textarea name="notes" rows="2">{{ definition.notes if definition and definition.notes else '' }}</textarea></label>
+    <button type="submit">{{ t('common.save') }}</button>
+  </form>
+
+  {% if definition %}
+  <form method="post"
+        action="/maintenance/recurring/{{ definition.id }}/{% if definition.archived_at %}unarchive{% else %}archive{% endif %}"
+        class="inline" style="margin-top:1rem">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <button type="submit" class="link">{% if definition.archived_at %}{{ t('maint.unarchive') }}{% else %}{{ t('maint.archive') }}{% endif %}</button>
+  </form>
+  {% endif %}
+
+  <p style="margin-top:1rem"><a class="textlink" href="/maintenance">{{ t('common.back') }}</a></p>
+</div>
+{% endblock %}

@@ -11,6 +11,7 @@ dependencies = [
     "argon2-cffi>=23.1",
     "python-multipart>=0.0.9",
     "itsdangerous>=2.2",
+    "python-dateutil>=2.9",
 ]
 
 [project.optional-dependencies]
@@ -36,3 +37,7 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+
+[tool.ruff.lint]
+# The maintenance domain intentionally uses local calendar dates (date.today()).
+ignore = ["DTZ011"]

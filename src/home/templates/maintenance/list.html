@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ t('maint.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('maint.title') }}</h1>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+
+  <nav class="subnav">
+    <a href="/maintenance" class="active">{{ t('maint.overview') }}</a>
+    <a href="/maintenance/upcoming">{{ t('maint.upcoming') }}</a>
+    <a href="/maintenance/calendar">{{ t('maint.calendar') }}</a>
+  </nav>
+
+  <div class="actions-bar">
+    <a class="btn-outline" href="/maintenance/recurring/new">{{ t('maint.new_recurring') }}</a>
+    <a class="btn-outline" href="/maintenance/new">{{ t('maint.new_item') }}</a>
+  </div>
+
+  <h2 class="section-label">{{ t('maint.recurring') }}</h2>
+  {% if plans %}
+  <div class="tile-list">
+    {% for p in plans %}
+    <a class="tile" href="/maintenance/recurring/{{ p.definition.id }}">
+      <span class="tile-main">
+        <span class="tile-title">{{ p.definition.title }}</span>
+        <span class="tile-meta">
+          {{ t('interval.' ~ p.definition.interval_kind) }}{% if p.next_due %}<span class="dot"></span>{{ t('maint.next_due') }} {{ p.next_due }}{% endif %}
+        </span>
+      </span>
+      <span class="tile-aside">
+        {% if p.overdue %}<span class="pill pill-danger">{{ t('maint.overdue') }}</span>{% endif %}
+        <span class="chevron" aria-hidden="true">›</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('maint.no_recurring') }}</p>
+  {% endif %}
+
+  <h2 class="section-label">{{ t('maint.one_off') }}</h2>
+  {% if items %}
+  <div class="tile-list">
+    {% for w in items %}
+    <a class="tile" href="/maintenance/{{ w.id }}">
+      <span class="tile-main">
+        <span class="tile-title">{{ w.title }}</span>
+        <span class="tile-meta">
+          {% if w.expected_start_date %}{{ w.expected_start_date }}<span class="dot"></span>{% endif %}{{ t('status.' ~ w.status) }}
+        </span>
+      </span>
+      <span class="tile-aside">
+        {% if w.id in (overdue_ids or []) %}<span class="pill pill-danger">{{ t('maint.overdue') }}</span>{% endif %}
+        <span class="chevron" aria-hidden="true">›</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('maint.no_one_off') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

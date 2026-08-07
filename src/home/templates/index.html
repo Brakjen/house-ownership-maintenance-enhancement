@@ -7,10 +7,23 @@
   {% if profile and (profile.address or profile.house_type or profile.description) %}
   <p>{{ profile.address or '' }}{% if profile.house_type %} · {{ profile.house_type }}{% endif %}</p>
   {% endif %}
-  <ul class="links">
-    <li><a href="/property">{{ t('dash.property_link') }}</a></li>
-    <li><a href="/members">{{ t('dash.members_link') }} ({{ member_count }})</a></li>
-    <li><a href="/areas">{{ t('dash.areas_link') }} ({{ area_count }})</a></li>
-  </ul>
+  <div class="tile-list">
+    <a class="tile" href="/maintenance">
+      <span class="tile-main"><span class="tile-title">{{ t('dash.maintenance_link') }}</span></span>
+      <span class="tile-aside"><span class="chevron" aria-hidden="true">›</span></span>
+    </a>
+    <a class="tile" href="/property">
+      <span class="tile-main"><span class="tile-title">{{ t('dash.property_link') }}</span></span>
+      <span class="tile-aside"><span class="chevron" aria-hidden="true">›</span></span>
+    </a>
+    <a class="tile" href="/members">
+      <span class="tile-main"><span class="tile-title">{{ t('dash.members_link') }}</span></span>
+      <span class="tile-aside"><span class="pill">{{ member_count }}</span><span class="chevron" aria-hidden="true">›</span></span>
+    </a>
+    <a class="tile" href="/areas">
+      <span class="tile-main"><span class="tile-title">{{ t('dash.areas_link') }}</span></span>
+      <span class="tile-aside"><span class="pill">{{ area_count }}</span><span class="chevron" aria-hidden="true">›</span></span>
+    </a>
+  </div>
 </div>
 {% endblock %}

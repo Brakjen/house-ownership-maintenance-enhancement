@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t('maint.upcoming') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('maint.title') }}</h1>
+  <nav class="subnav">
+    <a href="/maintenance">{{ t('maint.overview') }}</a>
+    <a href="/maintenance/upcoming" class="active">{{ t('maint.upcoming') }}</a>
+    <a href="/maintenance/calendar">{{ t('maint.calendar') }}</a>
+  </nav>
+  {% if items %}
+  <div class="tile-list">
+    {% for w in items %}
+    <a class="tile" href="/maintenance/{{ w.id }}">
+      <span class="tile-main">
+        <span class="tile-title">{{ w.title }}</span>
+        <span class="tile-meta">{{ w.expected_start_date }}<span class="dot"></span>{{ t('status.' ~ w.status) }}</span>
+      </span>
+      <span class="tile-aside">
+        {% if w.id in (overdue_ids or []) %}<span class="pill pill-danger">{{ t('maint.overdue') }}</span>{% endif %}
+        <span class="chevron" aria-hidden="true">›</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('maint.no_upcoming') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,14 +1,17 @@
 # HOME — Home Ownership, Maintenance & Enhancement
 
 A personal, single-household web app for organizing the maintenance and
-improvement of a house and property. This repository currently implements
-**Slice 0 (Foundation)**: a secure, backed-up app with the property profile,
-household members, customizable areas, and shared file attachments.
+improvement of a house and property. This repository implements **Slice 0
+(Foundation)** — a secure, backed-up app with the property profile, household
+members, customizable areas, and shared file attachments — and **Slice 1
+(Maintenance core)**: one-off and recurring maintenance with completion, skip,
+overdue, postpone, an upcoming list, and a month calendar.
 
 - Product vision: [scope.md](scope.md)
 - Delivery slices: [slices/](slices/)
 - Governing principles: [.specify/memory/constitution.md](.specify/memory/constitution.md)
 - Slice 0 spec & plan: [specs/001-foundation/](specs/001-foundation/)
+- Slice 1 spec & plan: [specs/002-maintenance-core/](specs/002-maintenance-core/)
 
 ## Tech stack
 
@@ -29,6 +32,24 @@ uv run ruff check src tests               # lint
 
 On first run, open `/setup` to create the single homeowner account and **save
 the recovery code shown once**.
+
+## Maintenance
+
+The maintenance area lives at `/maintenance`:
+
+- **One-off tasks** and **recurring plans**. A recurring plan is anchored to a
+  calendar date; its occurrences are pre-generated through the end of next
+  calendar year, and the anchor never drifts when an occurrence is completed
+  late or skipped.
+- Each work item can be **started**, **completed** (recording actual cost in NOK
+  and a responsible household member), **skipped**, **postponed**, or
+  **reopened**; every change is kept in the item's history.
+- **Overdue** work (start + duration in the past, not finished) is highlighted.
+- Views: the **overview** (plans + one-off tasks), an **upcoming** list, and a
+  month **calendar** (`/maintenance/upcoming`, `/maintenance/calendar`).
+- Editing a recurring plan propagates its details to future occurrences;
+  changing the interval re-cadences future occurrences while completed and
+  skipped history is preserved.
 
 ## Backup & restore
 

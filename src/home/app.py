@@ -26,6 +26,7 @@ from home.config import Settings, load_settings
 from home.db import db, run_migrations
 from home.household import routes as household_routes
 from home.household import service as household_service
+from home.maintenance import routes as maintenance_routes
 from home.property import areas_routes, areas_service, profile_routes, profile_service
 
 PUBLIC_PATHS = frozenset({"/login", "/setup", "/reset"})
@@ -160,6 +161,33 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/areas/{id:int}", areas_routes.area_update, methods=["POST"]),
         Route("/areas/{id:int}/archive", areas_routes.area_archive, methods=["POST"]),
         Route("/areas/{id:int}/unarchive", areas_routes.area_unarchive, methods=["POST"]),
+        Route("/maintenance", maintenance_routes.maintenance, methods=["GET", "POST"]),
+        Route("/maintenance/new", maintenance_routes.item_new, methods=["GET"]),
+        Route("/maintenance/upcoming", maintenance_routes.upcoming, methods=["GET"]),
+        Route("/maintenance/calendar", maintenance_routes.calendar_view, methods=["GET"]),
+        Route("/maintenance/recurring/new", maintenance_routes.recurring_new, methods=["GET"]),
+        Route("/maintenance/recurring", maintenance_routes.recurring_create, methods=["POST"]),
+        Route(
+            "/maintenance/recurring/{id:int}",
+            maintenance_routes.recurring_detail,
+            methods=["GET", "POST"],
+        ),
+        Route(
+            "/maintenance/recurring/{id:int}/archive",
+            maintenance_routes.recurring_archive,
+            methods=["POST"],
+        ),
+        Route(
+            "/maintenance/recurring/{id:int}/unarchive",
+            maintenance_routes.recurring_unarchive,
+            methods=["POST"],
+        ),
+        Route("/maintenance/{id:int}", maintenance_routes.item_detail, methods=["GET", "POST"]),
+        Route("/maintenance/{id:int}/start", maintenance_routes.work_start, methods=["POST"]),
+        Route("/maintenance/{id:int}/complete", maintenance_routes.work_complete, methods=["POST"]),
+        Route("/maintenance/{id:int}/skip", maintenance_routes.work_skip, methods=["POST"]),
+        Route("/maintenance/{id:int}/reopen", maintenance_routes.work_reopen, methods=["POST"]),
+        Route("/maintenance/{id:int}/postpone", maintenance_routes.work_postpone, methods=["POST"]),
         Route("/attachments/{id:int}", attachments_routes.download, methods=["GET"]),
         Route(
             "/attachments/{id:int}/delete",
