@@ -28,6 +28,27 @@ _env = Environment(
 _env.globals["t"] = t
 
 
+def _static_version() -> str:
+    """Return a cache-busting version token for the bundled static assets.
+
+    The token is the latest modification time (in nanoseconds) across all files
+    under the package ``static`` directory, so it changes whenever any CSS or JS
+    asset is edited or the server is redeployed, forcing browsers to refetch.
+
+    Returns:
+        str: The version token used as a ``?v=`` query on static asset URLs.
+    """
+    static_dir = Path(__file__).parent / "static"
+    latest = 0
+    for path in static_dir.rglob("*"):
+        if path.is_file():
+            latest = max(latest, path.stat().st_mtime_ns)
+    return str(latest)
+
+
+STATIC_VERSION = _static_version()
+
+
 def render(
     request: Request,
     template_name: str,
@@ -59,6 +80,7 @@ def render(
     ctx.setdefault("csrf_token", token)
     ctx.setdefault("request", request)
     ctx.setdefault("authenticated", getattr(request.state, "authenticated", False))
+    ctx.setdefault("static_version", STATIC_VERSION)
 
     html = _env.get_template(template_name).render(**ctx)
     response = HTMLResponse(html, status_code=status_code)
