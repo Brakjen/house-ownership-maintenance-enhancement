@@ -1,0 +1,22 @@
+<div class="attachments">
+  <h2>{{ t('attach.title') }}</h2>
+  {% if attachments %}
+  <ul class="links">
+    {% for a in attachments %}
+    <li class="row">
+      <a href="/attachments/{{ a.id }}">{{ a.original_filename }}</a>
+      <form method="post" action="/attachments/{{ a.id }}/delete" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('attach.delete') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="/{{ owner_type }}/{{ owner_id }}/attachments"
+        enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>{{ t('attach.file') }}<input type="file" name="file" required></label>
+    <button type="submit">{{ t('attach.upload') }}</button>
+  </form>
+</div>

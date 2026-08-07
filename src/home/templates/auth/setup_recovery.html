@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t('setup.recovery_title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('setup.recovery_title') }}</h1>
+  <p class="lede">{{ t('setup.recovery_intro') }}</p>
+  <div class="code-box">{{ recovery_code }}</div>
+  <a class="textlink" href="/">{{ t('setup.recovery_continue') }}</a>
+</div>
+{% endblock %}

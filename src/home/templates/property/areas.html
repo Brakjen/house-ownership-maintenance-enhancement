@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ t('areas.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('areas.title') }}</h1>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <ul class="links">
+    {% for a in areas %}
+    <li class="row">
+      <form method="post" action="/areas/{{ a.id }}" class="row-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <input type="text" name="name" value="{{ a.name }}">
+        <button type="submit">{{ t('common.save') }}</button>
+      </form>
+      <form method="post" action="/areas/{{ a.id }}/archive" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('areas.archive') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2>{{ t('areas.add') }}</h2>
+  <form method="post" action="/areas" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>{{ t('areas.name') }}<input type="text" name="name" required></label>
+    <button type="submit">{{ t('areas.add') }}</button>
+  </form>
+
+  {% if archived %}
+  <h2>{{ t('areas.archived') }}</h2>
+  <ul class="links">
+    {% for a in archived %}
+    <li class="row">
+      <span>{{ a.name }}</span>
+      <form method="post" action="/areas/{{ a.id }}/unarchive" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('areas.unarchive') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

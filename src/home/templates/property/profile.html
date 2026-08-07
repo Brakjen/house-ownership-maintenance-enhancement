@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('profile.title') }}</h1>
+  <p class="lede">{{ t('profile.intro') }}</p>
+  {% if notice %}<p class="notice">{{ t(notice) }}</p>{% endif %}
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <form method="post" action="/property" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    {% for f in fields %}
+    <label>{{ t(f.label) }}
+      {% if f.kind == 'textarea' %}
+        <textarea name="{{ f.name }}" rows="2">{{ f.value }}</textarea>
+      {% elif f.kind == 'number' %}
+        <input type="number" name="{{ f.name }}" value="{{ f.value }}">
+      {% else %}
+        <input type="text" name="{{ f.name }}" value="{{ f.value }}">
+      {% endif %}
+    </label>
+    {% endfor %}
+    <button type="submit">{{ t('common.save') }}</button>
+  </form>
+  {% include "partials/attachments.html" %}
+</div>
+{% endblock %}

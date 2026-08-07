@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t('members.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('members.title') }}</h1>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <p><a class="textlink" href="/members/new">{{ t('members.add') }}</a></p>
+  <ul class="links">
+    {% for m in members %}
+    <li class="row">
+      <span><a href="/members/{{ m.id }}">{{ m.name }}</a>{% if m.relation %} — {{ m.relation }}{% endif %}</span>
+      <form method="post" action="/members/{{ m.id }}/archive" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('members.archive') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if archived %}
+  <h2>{{ t('members.archived') }}</h2>
+  <ul class="links">
+    {% for m in archived %}
+    <li class="row">
+      <span>{{ m.name }}</span>
+      <form method="post" action="/members/{{ m.id }}/unarchive" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="link">{{ t('members.unarchive') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

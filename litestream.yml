@@ -1,0 +1,23 @@
+# Litestream configuration — continuous replication of the SQLite database to
+# EU object storage, retained for 30 days (FR-020..FR-023, SC-004/005/009).
+#
+# Attachment files are NOT replicated here; they live in object storage whose
+# bucket has versioning + a 30-day non-current-version lifecycle enabled, which
+# provides equivalent 30-day recoverability for uploads (FR-019).
+#
+# Values are supplied via environment variables at deploy time.
+
+dbs:
+  - path: ${HOME_DB_PATH}
+    replicas:
+      - type: s3
+        endpoint: ${S3_ENDPOINT}
+        region: ${S3_REGION}
+        bucket: ${S3_BUCKET}
+        path: home-db
+        access-key-id: ${S3_ACCESS_KEY}
+        secret-access-key: ${S3_SECRET_KEY}
+        # Retain restore points for 30 days.
+        retention: 720h
+        # Take a full snapshot daily so restores stay fast.
+        snapshot-interval: 24h

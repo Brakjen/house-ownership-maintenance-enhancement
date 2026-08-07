@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t('setup.title') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('setup.title') }}</h1>
+  <p class="lede">{{ t('setup.intro') }}</p>
+  {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  <form method="post" action="/setup" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>{{ t('common.username') }}
+      <input type="text" name="username" autocomplete="username" required>
+    </label>
+    <label>{{ t('common.password') }}
+      <input type="password" name="password" autocomplete="new-password" required>
+    </label>
+    <label>{{ t('setup.confirm_password') }}
+      <input type="password" name="confirm_password" autocomplete="new-password" required>
+    </label>
+    <button type="submit">{{ t('setup.submit') }}</button>
+  </form>
+</div>
+{% endblock %}
