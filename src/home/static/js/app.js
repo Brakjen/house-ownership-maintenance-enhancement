@@ -28,4 +28,32 @@
 
   var fields = document.querySelectorAll('input[type="password"]');
   Array.prototype.forEach.call(fields, addToggle);
+
+  // Tabbed panels: reveal the [data-panel] matching the clicked [data-tab].
+  // The .tabbed-ready class gates panel hiding, so without JS every panel shows.
+  function initTabs() {
+    var groups = document.querySelectorAll(".tabbed");
+    Array.prototype.forEach.call(groups, function (group) {
+      group.classList.add("tabbed-ready");
+      var tabs = group.querySelectorAll("[data-tab]");
+      var panels = group.querySelectorAll("[data-panel]");
+      Array.prototype.forEach.call(tabs, function (tab) {
+        tab.addEventListener("click", function () {
+          var name = tab.getAttribute("data-tab");
+          Array.prototype.forEach.call(tabs, function (other) {
+            var on = other === tab;
+            other.classList.toggle("active", on);
+            other.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          Array.prototype.forEach.call(panels, function (panel) {
+            panel.classList.toggle(
+              "active",
+              panel.getAttribute("data-panel") === name
+            );
+          });
+        });
+      });
+    });
+  }
+  initTabs();
 })();

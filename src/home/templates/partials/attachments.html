@@ -1,17 +1,17 @@
 <div class="attachments">
-  <h2>{{ t('attach.title') }}</h2>
+  <h2 class="section-label">{{ t('attach.title') }}</h2>
   {% if attachments %}
-  <ul class="links">
+  <div class="tile-list">
     {% for a in attachments %}
-    <li class="row">
-      <a href="/attachments/{{ a.id }}">{{ a.original_filename }}</a>
+    <div class="row-card">
+      <a class="row-card-title" href="/attachments/{{ a.id }}">{{ a.original_filename }}</a>
       <form method="post" action="/attachments/{{ a.id }}/delete" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('attach.delete') }}</button>
       </form>
-    </li>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
   {% endif %}
   <form method="post" action="/{{ owner_type }}/{{ owner_id }}/attachments"
         enctype="multipart/form-data" class="stack">

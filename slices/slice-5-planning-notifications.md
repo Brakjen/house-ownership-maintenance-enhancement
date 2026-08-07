@@ -21,14 +21,17 @@ in-app nudges — all filterable across meaningful dimensions.
 **P1**
 - I can see a **consolidated dashboard** of upcoming, active, overdue, and
   unscheduled work across maintenance and enhancement.
+- I can see **one unified calendar** of dated work across all kinds — a single
+  calendar, **not** a per-domain one.
 - I can see a **completed-work history** view.
 - I get **in-app notifications and indicators** for upcoming work, work starting
   soon, overdue work, active projects, and recurring occurrences needing
   attention.
 
 **P2**
-- I can **filter and organize** across dimensions: maintenance vs enhancement,
-  property area, status, date, assigned member, priority.
+- I can **filter and organize** every planning surface (dashboard, calendar,
+  history) across dimensions: maintenance vs enhancement (kind),
+  **label/category**, property area, status, date, assigned member, priority.
 - History shows reschedules, completions, skips, costs, performers, and links to
   documents and findings.
 
@@ -43,6 +46,12 @@ in-app nudges — all filterable across meaningful dimensions.
 
 ## Clarified decisions
 
+- **One global calendar.** There is a single calendar across all work kinds,
+  filterable by kind/label/area/status/date/member/priority — not a per-domain
+  calendar. The maintenance-only calendar shipped in **Slice 1 (US7)** is
+  **interim**: it is subsumed here and becomes a filtered (`kind=maintenance`)
+  view of the unified calendar. All work is one `work_item` table (Option C1),
+  so the unified calendar is a single query with facets.
 - Overdue is **computed** (start + duration passed), not a stored status
   (C5, §14.3).
 - Notifications are **in-app only** in the initial product (§18).

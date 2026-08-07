@@ -4,32 +4,39 @@
 <div class="card">
   <h1>{{ t('members.title') }}</h1>
   {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
-  <p><a class="textlink" href="/members/new">{{ t('members.add') }}</a></p>
-  <ul class="links">
+  <div class="actions-bar">
+    <a class="btn-outline" href="/members/new">{{ t('members.add') }}</a>
+  </div>
+  {% if members %}
+  <div class="tile-list">
     {% for m in members %}
-    <li class="row">
-      <span><a href="/members/{{ m.id }}">{{ m.name }}</a>{% if m.relation %} — {{ m.relation }}{% endif %}</span>
+    <div class="row-card">
+      <span class="row-card-main">
+        <a class="row-card-title" href="/members/{{ m.id }}">{{ m.name }}</a>
+        {% if m.relation %}<span class="row-card-meta">{{ m.relation }}</span>{% endif %}
+      </span>
       <form method="post" action="/members/{{ m.id }}/archive" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('members.archive') }}</button>
       </form>
-    </li>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
+  {% endif %}
 
   {% if archived %}
-  <h2>{{ t('members.archived') }}</h2>
-  <ul class="links">
+  <h2 class="section-label">{{ t('members.archived') }}</h2>
+  <div class="tile-list">
     {% for m in archived %}
-    <li class="row">
-      <span>{{ m.name }}</span>
+    <div class="row-card">
+      <span class="row-card-main"><span class="row-card-title">{{ m.name }}</span></span>
       <form method="post" action="/members/{{ m.id }}/unarchive" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('members.unarchive') }}</button>
       </form>
-    </li>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

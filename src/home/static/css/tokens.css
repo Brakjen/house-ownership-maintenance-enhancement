@@ -1,12 +1,16 @@
 :root {
-  --ink: #1c2024;
-  --muted: #6b7280;
-  --paper: #f7f7f5;
-  --panel: #ffffff;
-  --rule: #e5e7eb;
-  --accent: #2f6f4e;
-  --accent-soft: #e6f0ea;
-  --danger: #9b2c2c;
+  color-scheme: dark;
+  --ink: #e7e9e7;
+  --muted: #99a1aa;
+  --paper: #15181c;
+  --panel: #1d2228;
+  --panel-2: #242b32;
+  --rule: #2c333b;
+  --accent: #5db98c;
+  --accent-soft: #1f2b26;
+  --on-accent: #0f1512;
+  --danger: #e28787;
+  --danger-soft: #33232a;
   --radius: 10px;
   --space: 1rem;
   --maxw: 44rem;
@@ -22,6 +26,8 @@ body {
   background: var(--paper);
   line-height: 1.5;
 }
+
+a { color: var(--accent); }
 
 .topbar {
   display: flex;
@@ -54,6 +60,7 @@ body {
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
@@ -61,22 +68,27 @@ p.lede { color: var(--muted); margin-top: 0; }
 
 form.stack { display: grid; gap: 0.9rem; margin-top: 1rem; }
 label { display: grid; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); }
-input[type=text], input[type=password], input[type=number], textarea {
+input[type=text], input[type=password], input[type=number], input[type=date],
+input[type=file], textarea, select {
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--rule);
   border-radius: 8px;
   font-size: 1rem;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font-family: inherit;
   width: 100%;
 }
-input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
 
 .reveal-wrap { display: flex; gap: 0.4rem; align-items: stretch; }
 .reveal-wrap input { flex: 1; }
 button.reveal {
-  background: var(--panel);
+  background: var(--paper);
   color: var(--muted);
   border: 1px solid var(--rule);
   border-radius: 8px;
@@ -91,8 +103,9 @@ button {
   border: 0;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
 }
 button:hover { filter: brightness(1.05); }
@@ -125,4 +138,176 @@ ul.links a:hover { text-decoration: underline; }
 li.row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .row-form { display: flex; gap: 0.5rem; flex: 1; }
 .row-form input[type=text] { flex: 1; }
+.row-actions { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
+select { width: 100%; }
+small { color: var(--muted); }
 h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+
+/* Modern overview components (tiles, pills, outline buttons) */
+.actions-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.btn-outline::before { content: "+"; color: var(--accent); font-weight: 600; }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin: 1.75rem 0 0.6rem;
+}
+
+.tile-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+.tile:first-child { border-top: 0; }
+.tile:hover { background: var(--panel-2); }
+.tile-main { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.tile-title { font-weight: 600; line-height: 1.3; }
+.tile-meta { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; }
+.tile-aside { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.chevron { color: var(--muted); font-size: 1.15rem; line-height: 1; }
+.tile:hover .chevron { color: var(--accent); }
+.dot { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.5; margin: 0 0.5rem; }
+
+.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+.empty { color: var(--muted); margin: 0.5rem 0 0; }
+
+/* Card rows that carry a title link plus inline actions/controls */
+.row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--rule);
+}
+.row-card:first-child { border-top: 0; }
+.row-card-main { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.row-card-title { font-weight: 600; color: var(--ink); text-decoration: none; }
+.row-card-title:hover { color: var(--accent); }
+.row-card-meta { font-size: 0.85rem; color: var(--muted); }
+.row-card .row-form { flex: 1; }
+
+/* Segmented view nav (overview / upcoming / calendar) */
+.subnav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 1.25rem; }
+.subnav a {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+.subnav a:hover { color: var(--ink); border-color: var(--accent); }
+.subnav a.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+.btn-outline.btn-plain::before { content: none; }
+
+/* Month calendar */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0.5rem 0 1rem; }
+.cal-title { font-weight: 600; font-size: 1.1rem; text-transform: capitalize; }
+.cal-nav { display: flex; gap: 0.5rem; }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.cal-weekday {
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.5rem;
+  text-align: center;
+}
+.cal-cell {
+  background: var(--panel);
+  min-height: 5.5rem;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cal-cell.empty { background: var(--paper); }
+.cal-cell.cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-daynum { font-size: 0.8rem; color: var(--muted); }
+.cal-item {
+  font-size: 0.75rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-item.overdue { background: var(--danger-soft); color: var(--danger); }
+.cal-item.done { background: var(--paper); color: var(--muted); }
+
+/* Tabbed detail (plan / complete / postpone / history) */
+.status-line { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.tabbed { margin-top: 0.5rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--rule); }
+.tabs [data-tab] {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+.tabs [data-tab]:hover { color: var(--ink); filter: none; }
+.tabs [data-tab].active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { padding-top: 1.1rem; }
+.tabbed-ready .tab-panel { display: none; }
+.tabbed-ready .tab-panel.active { display: block; }
+

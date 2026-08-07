@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/tokens.css?v={{ static_version }}">
 </head>
 <body>
   <header class="topbar">
@@ -12,6 +12,7 @@
     {% if authenticated %}
     <nav>
       <a href="/">{{ t('nav.home') }}</a>
+      <a href="/maintenance">{{ t('nav.maintenance') }}</a>
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('nav.logout') }}</button>
@@ -22,6 +23,6 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
-  <script src="/static/js/app.js" defer></script>
+  <script src="/static/js/app.js?v={{ static_version }}" defer></script>
 </body>
 </html>

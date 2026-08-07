@@ -4,9 +4,10 @@
 <div class="card">
   <h1>{{ t('areas.title') }}</h1>
   {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
-  <ul class="links">
+  {% if areas %}
+  <div class="tile-list">
     {% for a in areas %}
-    <li class="row">
+    <div class="row-card">
       <form method="post" action="/areas/{{ a.id }}" class="row-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <input type="text" name="name" value="{{ a.name }}">
@@ -16,11 +17,12 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('areas.archive') }}</button>
       </form>
-    </li>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
+  {% endif %}
 
-  <h2>{{ t('areas.add') }}</h2>
+  <h2 class="section-label">{{ t('areas.add') }}</h2>
   <form method="post" action="/areas" class="stack">
     <input type="hidden" name="_csrf" value="{{ csrf_token }}">
     <label>{{ t('areas.name') }}<input type="text" name="name" required></label>
@@ -28,18 +30,18 @@
   </form>
 
   {% if archived %}
-  <h2>{{ t('areas.archived') }}</h2>
-  <ul class="links">
+  <h2 class="section-label">{{ t('areas.archived') }}</h2>
+  <div class="tile-list">
     {% for a in archived %}
-    <li class="row">
-      <span>{{ a.name }}</span>
+    <div class="row-card">
+      <span class="row-card-main"><span class="row-card-title">{{ a.name }}</span></span>
       <form method="post" action="/areas/{{ a.id }}/unarchive" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <button type="submit" class="link">{{ t('areas.unarchive') }}</button>
       </form>
-    </li>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

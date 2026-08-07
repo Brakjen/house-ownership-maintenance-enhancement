@@ -1,16 +1,22 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Rationale: Additive amendment adding one new principle (XI. Minimal, Elegant,
-Modern Design) covering visual and UX design. No existing principles were removed
-or redefined, so this is a MINOR bump.
+Version change: 1.1.0 → 2.0.0
+Rationale: Redefinition and material expansion of Principle XI (Minimal, Elegant,
+Modern Design). XI now mandates a dark, comfortable default theme and a
+card/tile-based interaction model (bare text links are no longer the default
+affordance), and adds concrete DO / DON'T guidance so all frontend work shares one
+grounded reference. Because this converts a previously plan-deferred decision
+(color palette) into a governed constraint and makes the existing light-theme UI
+non-compliant until migrated, this is a MAJOR bump.
 
-Modified principles: (none — existing principles I–X unchanged)
-Added principles:
-  XI.   Minimal, Elegant, Modern Design
+Modified principles:
+  XI. Minimal, Elegant, Modern Design — redefined + expanded (dark theme by
+      default; card/tile interaction model; explicit DO/DON'T examples)
+Added principles: (none)
+Removed principles: (none)
 
-Current principles (post-amendment):
+Current principles (unchanged numbering):
   I.    Proportionate Security & Privacy
   II.   Data Durability
   III.  Localization (Nynorsk UI / English Internals)
@@ -28,10 +34,13 @@ Removed sections: (none)
 
 Templates / files requiring review:
   - .specify/templates/plan-template.md — plan must record concrete visual-design
-    choices (design system: spacing, type scale, color tokens, reusable
-    components) per Principle XI, alongside the existing plan-time decisions
-    (backup mechanism, stack/hosting/storage/auth).
-  - Slice specs under slices/ — already assume these cross-cutting principles.
+    tokens (dark palette values, spacing scale, type scale, radius, reusable
+    components) that realize Principle XI.
+  - src/home/static/css/tokens.css — existing LIGHT tokens MUST migrate to the
+    dark, comfortable palette; light surfaces are now non-compliant.
+  - Existing templates — bare `.textlink` / "·"-separated link lists MUST be
+    reworked into card/tile actions with metadata (the maintenance overview is
+    the reference pattern).
 
 Deferred items / TODOs: (none — all placeholders resolved)
 -->
@@ -160,18 +169,58 @@ tests protect them, and slice discipline prevents speculative complexity.
 ### XI. Minimal, Elegant, Modern Design
 
 The interface MUST be minimal, elegant, and modern: calm, uncluttered layouts
-with generous whitespace, clear typography, and restrained use of color. The
-product MUST use a small, consistent design system — shared spacing, a defined
-type scale, color tokens, and reusable components — so screens feel coherent. The
-interface MUST NOT adopt a dense or dated "Windows 98" aesthetic: no heavy
-chrome, beveled 3D widgets, or visual clutter. The UI SHOULD be content-first and
-legible, with smooth, responsive interactions. This principle stays
-technology-agnostic — it defines design principles, NOT specific frameworks or
-color palettes, which remain `/speckit.plan` decisions.
+with generous whitespace, a clear type scale, and restrained, meaningful color.
+Every screen inherits one small, shared design system — spacing scale, type scale,
+color tokens, radius, and a library of reusable components — so the whole product
+feels like a single coherent thing. This principle is the grounding reference
+every frontend slice learns from; new UI MUST reuse existing components and tokens
+rather than inventing one-off styling.
 
-Rationale: A calm, coherent interface reinforces Principle VII (Simple by
-Default) — the tool should feel effortless, not busy — and a small shared design
-system keeps every slice visually consistent without over-engineering.
+**Theme.** HOME uses a **dark theme by default**: deep, comfortable neutral
+surfaces (never pure black), panels lifted one subtle step above the background,
+text at relaxed contrast (never pure white on black), and a single restrained
+accent used sparingly to signal action and state. Colors MUST be easy on the eyes
+for long sessions — no harsh contrast, no neon or oversaturated hues. Exact token
+values (hex, framework) remain a `/speckit.plan` decision, but they MUST realize
+this dark, low-glare direction; a light or high-contrast theme is non-compliant.
+
+**Interaction model.** Navigation and actions MUST be expressed as **cards,
+tiles, and buttons** with clear affordance and supporting metadata — not as bare
+hyperlinks. A list of things to open (plans, tasks, areas, documents) MUST render
+as tappable cards/tiles where each surface carries its title plus relevant
+metadata (status, date, cost, count) and a subtle affordance (hover state,
+chevron). Status MUST use semantic pills/badges. Bare underlined text links are
+reserved for the rare inline or secondary case (e.g. "back", help/legal text) —
+they are NOT the default way to open items or trigger actions.
+
+**Motion & feedback.** Interactions SHOULD have smooth, subtle transitions and
+clear hover/focus states; motion is quiet and functional, never decorative or
+distracting. Keyboard focus states MUST stay visible.
+
+**What we want (examples):**
+- Card/tile lists where each row is one calm, self-contained surface: title +
+  muted metadata + a subtle chevron, with a gentle hover tint/lift.
+- Rounded buttons — filled for the primary action, outline for secondary — as the
+  way to trigger actions.
+- Small semantic pills for state (e.g. a muted accent "Planlagt", a soft red
+  "Forfalle", a quiet neutral "Fullført").
+- A deep neutral background, panels one step lighter, one accent color, muted
+  secondary text, and consistent radius and spacing.
+
+**What we do NOT want (examples):**
+- Bare underlined hyperlinks — especially "·"-separated lists of links — as the
+  primary means of navigation or actions.
+- A "Windows 98" aesthetic: beveled/3D borders, inset/outset ridges, gray
+  gradients, raw system-default widgets, dense chrome.
+- Pure black on pure white or otherwise harsh high-contrast; neon or heavily
+  saturated colors; several competing accents; decorative color with no meaning.
+- Cluttered toolbars, tiny click targets, dense tables of raw links, or one-off
+  styling that ignores the shared design system.
+
+Rationale: A calm, coherent, dark interface reinforces Principle VII (Simple by
+Default) — the tool should feel effortless and comfortable for long sessions — and
+a small shared design system with card-based interaction keeps every slice
+consistent, modern, and legible without over-engineering.
 
 ## Delivery Workflow
 
@@ -201,4 +250,4 @@ Versioning follows semantic versioning:
 - **MINOR** — a new principle or materially expanded guidance.
 - **PATCH** — clarifications, wording, or non-semantic refinements.
 
-**Version**: 1.1.0 | **Ratified**: 2026-08-05 | **Last Amended**: 2026-08-05
+**Version**: 2.0.0 | **Ratified**: 2026-08-05 | **Last Amended**: 2026-08-07

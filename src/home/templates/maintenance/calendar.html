@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('maint.calendar') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('maint.title') }}</h1>
+  <nav class="subnav">
+    <a href="/maintenance">{{ t('maint.overview') }}</a>
+    <a href="/maintenance/upcoming">{{ t('maint.upcoming') }}</a>
+    <a href="/maintenance/calendar" class="active">{{ t('maint.calendar') }}</a>
+  </nav>
+
+  <div class="cal-head">
+    <span class="cal-title">{{ t('cal.month.' ~ month) }} {{ year }}</span>
+    <div class="cal-nav">
+      <a class="btn-outline btn-plain" href="/maintenance/calendar?year={{ prev_year }}&amp;month={{ prev_month }}">‹ {{ t('cal.prev') }}</a>
+      <a class="btn-outline btn-plain" href="/maintenance/calendar?year={{ next_year }}&amp;month={{ next_month }}">{{ t('cal.next') }} ›</a>
+    </div>
+  </div>
+
+  <div class="cal-grid">
+    {% for i in range(7) %}<div class="cal-weekday">{{ t('cal.weekday.' ~ i) }}</div>{% endfor %}
+    {% for week in weeks %}
+      {% for cell in week %}
+        {% if cell.day %}
+        <div class="cal-cell{% if today_iso == '%04d-%02d-%02d'|format(year, month, cell.day) %} cal-today{% endif %}">
+          <span class="cal-daynum">{{ cell.day }}</span>
+          {% for it in cell['items'] %}
+          <a class="cal-item{% if it.status in ['completed','skipped'] %} done{% elif it.id in (overdue_ids or []) %} overdue{% endif %}"
+             href="/maintenance/{{ it.id }}" title="{{ it.title }}">{{ it.title }}</a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="cal-cell empty"></div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

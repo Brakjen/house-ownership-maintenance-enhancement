@@ -17,7 +17,9 @@ from home.config import Settings
 from home.db import db
 from home.i18n import t
 
-OWNER_TYPES = frozenset({"property_profile", "household_member", "property_area"})
+OWNER_TYPES = frozenset(
+    {"property_profile", "household_member", "property_area", "work_item"}
+)
 
 
 def _owner_redirect(owner_type: str, owner_id: int) -> str:
@@ -34,6 +36,9 @@ def _owner_redirect(owner_type: str, owner_id: int) -> str:
         return f"/members/{owner_id}"
     if owner_type == "property_area":
         return "/areas"
+    if owner_type == "work_item":
+        # Slice 1 work items are all maintenance; Slice 2 will branch by kind.
+        return f"/maintenance/{owner_id}"
     return "/property"
 
 
